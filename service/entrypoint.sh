@@ -28,6 +28,7 @@ import os
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import connection
+from user_profile.models import UserProfile
 
 MIGRATION_LOCK_ID = 727272001
 
@@ -41,9 +42,12 @@ try:
     password = os.getenv("DJANGO_SUPERUSER_PASSWORD", "").strip()
     if username and email and password:
         User = get_user_model()
-        if not User.objects.filter(username=username).exists():
-            User.objects.create_superuser(username, email, password)
+        user = User.objects.filter(username=username).first()
+        if user is None:
+            user = User.objects.create_superuser(username, email, password)
             print("Superuser created")
+        if user.is_superuser:
+            UserProfile.objects.get_or_create(user=user, defaults={"name": "Admin"})
 finally:
     with connection.cursor() as cursor:
         cursor.execute("SELECT pg_advisory_unlock(%s)", [MIGRATION_LOCK_ID])
