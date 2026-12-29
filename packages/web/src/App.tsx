@@ -8,7 +8,11 @@ import { UpdateGate } from "./components/UpdateGate";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AuthProvider, useAuth } from "./auth";
 import { Toaster } from "./components/ui/sonner";
-import { isNativePlatform } from "./utils/platform";
+import {
+  firebaseEnabled,
+  googleLoginEnabled,
+  isNativePlatform,
+} from "./utils/platform";
 import { initializeNativeSocialLogin } from "./auth/nativeGoogleAuth";
 import { App as CapacitorApp } from "@capacitor/app";
 import { SplashScreen } from "@capacitor/splash-screen";
@@ -44,9 +48,11 @@ function AppContent() {
 
   return (
     <>
-      <Suspense fallback={null}>
-        <NotificationPermissionPrompter />
-      </Suspense>
+      {firebaseEnabled && (
+        <Suspense fallback={null}>
+          <NotificationPermissionPrompter />
+        </Suspense>
+      )}
       <Router loggedIn={loggedIn} />
     </>
   );
@@ -55,7 +61,7 @@ function AppContent() {
 const MaybeGoogleOAuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  if (isNativePlatform()) {
+  if (!googleLoginEnabled || isNativePlatform()) {
     return <>{children}</>;
   }
   return (
@@ -108,6 +114,7 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (!firebaseEnabled) return;
     clearDeliveredNotifications();
 
     if (isNativePlatform()) {
@@ -132,6 +139,7 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (!firebaseEnabled) return;
     const handleLink = (link: string) => {
       const path = parseDeepLinkUrl(link);
       if (path) deepLinkStorage.setPendingPath(path);

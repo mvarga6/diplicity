@@ -46,6 +46,7 @@ import {
   trackNavigations,
 } from "./utils/navigationTelemetry";
 import { deepLinkStorage, useDeepLink } from "./deepLink";
+import { frontendUrl } from "./utils/platform";
 import { prefetchScreens } from "./utils/lazyScreen";
 import {
   isNetworkError,
@@ -150,7 +151,7 @@ const AuthenticatedRoot: React.FC = () => {
 const EMAIL_LINK_PATHS = ["/verify-email", "/reset-password"];
 
 const isEmailLinkPath = (path: string) =>
-  EMAIL_LINK_PATHS.includes(new URL(path, "https://diplicity.com").pathname);
+  EMAIL_LINK_PATHS.includes(new URL(path, frontendUrl).pathname);
 
 const UnauthenticatedRoot: React.FC = () => {
   useDeepLink(isEmailLinkPath);

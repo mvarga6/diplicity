@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
@@ -130,7 +131,7 @@ class RegisterSerializer(serializers.Serializer):
 
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = default_token_generator.make_token(user)
-        verify_url = f"https://diplicity.com/verify-email?uid={uid}&token={token}"
+        verify_url = f"{settings.FRONTEND_URL}/verify-email?uid={uid}&token={token}"
 
         send_email(
             to=user.email,
@@ -148,7 +149,7 @@ class PasswordResetSerializer(serializers.Serializer):
         if user:
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             token = default_token_generator.make_token(user)
-            reset_url = f"https://diplicity.com/reset-password?uid={uid}&token={token}"
+            reset_url = f"{settings.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
 
             send_email(
                 to=user.email,

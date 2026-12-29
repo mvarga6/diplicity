@@ -45,6 +45,7 @@ import { Switch } from "@/components/ui/switch";
 import { useTheme } from "@/theme/useTheme";
 import { useLogout } from "@/hooks/useLogout";
 import { useMessaging } from "@/hooks/useMessaging";
+import { firebaseEnabled } from "@/utils/platform";
 import { downscaleImage } from "@/utils/downscaleImage";
 import {
   useUserRetrieveSuspense,
@@ -327,26 +328,28 @@ const Account: React.FC = () => {
         </div>
       </Section>
 
-      <Section title="Notifications">
-        <div className="px-6 py-3">
-          <div className="flex items-center justify-between gap-4">
-            <Label htmlFor="push-notifications">Push notifications</Label>
-            <Switch
-              id="push-notifications"
-              checked={!permissionDenied && enabled}
-              disabled={permissionDenied}
-              onCheckedChange={handleTogglePushNotifications}
-            />
+      {firebaseEnabled && (
+        <Section title="Notifications">
+          <div className="px-6 py-3">
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="push-notifications">Push notifications</Label>
+              <Switch
+                id="push-notifications"
+                checked={!permissionDenied && enabled}
+                disabled={permissionDenied}
+                onCheckedChange={handleTogglePushNotifications}
+              />
+            </div>
+            {permissionDenied && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                Reset permissions for this app or website before notifications can
+                be turned on.
+              </p>
+            )}
+            {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
           </div>
-          {permissionDenied && (
-            <p className="mt-1 text-sm text-muted-foreground">
-              Reset permissions for this app or website before notifications can
-              be turned on.
-            </p>
-          )}
-          {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
-        </div>
-      </Section>
+        </Section>
+      )}
 
       <div className="flex flex-col gap-4">
         <SecondaryButton onClick={logout}>
@@ -380,9 +383,11 @@ const AccountSkeleton: React.FC = () => (
     <Section title="Appearance">
       <Skeleton className="mx-6 my-3 h-8" />
     </Section>
-    <Section title="Notifications">
-      <Skeleton className="mx-6 my-3 h-5" />
-    </Section>
+    {firebaseEnabled && (
+      <Section title="Notifications">
+        <Skeleton className="mx-6 my-3 h-5" />
+      </Section>
+    )}
     <div className="flex flex-col gap-4">
       <Skeleton className="h-9" />
       <Skeleton className="h-9" />

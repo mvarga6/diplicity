@@ -290,7 +290,7 @@ GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 GOOGLE_IOS_CLIENT_ID = os.getenv("GOOGLE_IOS_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 
-APPLE_CLIENT_ID = os.getenv("APPLE_CLIENT_ID", "com.diplicity.app")
+APPLE_CLIENT_ID = os.getenv("APPLE_CLIENT_ID")
 APPLE_WEB_CLIENT_ID = os.getenv("APPLE_WEB_CLIENT_ID")
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "https://diplicity.com")
@@ -379,6 +379,22 @@ SPECTACULAR_SETTINGS = {
 }
 
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Diplicity <noreply@diplicity.com>")
+SMTP_HOST = os.getenv("SMTP_HOST")
+if SMTP_HOST:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": SMTP_HOST,
+                "port": int(os.getenv("SMTP_PORT", "587")),
+                "username": os.environ["SMTP_USERNAME"],
+                "password": os.environ["SMTP_PASSWORD"],
+                "use_tls": True,
+                "timeout": 10,
+            },
+        },
+    }
 
 DISCORD_MODERATION_WEBHOOK_URL = os.getenv("DISCORD_MODERATION_WEBHOOK_URL", "")
 

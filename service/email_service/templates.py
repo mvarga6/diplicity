@@ -1,7 +1,11 @@
-LOGO_URL = "https://diplicity.com/otto.png"
+from urllib.parse import urlsplit
+
+from django.conf import settings
 
 
 def verify_email_email(verify_url):
+    frontend = settings.FRONTEND_URL
+    domain = urlsplit(frontend).netloc
     return f"""<!doctype html>
 <html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
@@ -45,7 +49,7 @@ def verify_email_email(verify_url):
           </tr>
           <tr>
             <td class="pad-md" align="center" style="padding: 44px 44px 8px;">
-              <img src="{LOGO_URL}" width="56" height="56" alt="Diplicity" style="display:block; width:56px; height:56px; border:0; outline:none; border-radius:50%;">
+              <img src="{frontend}/otto.png" width="56" height="56" alt="Diplicity" style="display:block; width:56px; height:56px; border:0; outline:none; border-radius:50%;">
               <div class="stamp" style="margin-top: 22px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color:#7a6843;">&mdash; Welcome to Diplicity &mdash;</div>
               <h1 class="h1" style="margin: 14px 0 0; font-family: Georgia, 'Iowan Old Style', serif; font-weight: 400; font-size: 34px; line-height: 1.1; letter-spacing:-0.01em; color:#1c1a14;">
                 Confirm your address.
@@ -100,7 +104,7 @@ def verify_email_email(verify_url):
             <td align="center" style="padding: 22px 24px 8px; font-family: Georgia, serif; font-size: 12px; line-height: 1.6; color:#7a6843;">
               <a href="https://discord.gg/GyqEmaWS" style="color:#5b4a36; text-decoration:underline;">Discord</a>
               &nbsp;&middot;&nbsp;
-              <a href="https://diplicity.com" style="color:#5b4a36; text-decoration:underline;">diplicity.com</a>
+              <a href="{frontend}" style="color:#5b4a36; text-decoration:underline;">{domain}</a>
             </td>
           </tr>
           <tr>
@@ -117,6 +121,8 @@ def verify_email_email(verify_url):
 
 
 def password_reset_email(reset_url):
+    frontend = settings.FRONTEND_URL
+    domain = urlsplit(frontend).netloc
     return f"""<!doctype html>
 <html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
@@ -159,7 +165,7 @@ def password_reset_email(reset_url):
           </tr>
           <tr>
             <td class="pad-md" align="center" style="padding: 44px 44px 8px;">
-              <img src="{LOGO_URL}" width="56" height="56" alt="Diplicity" style="display:block; width:56px; height:56px; border:0; outline:none; border-radius:50%;">
+              <img src="{frontend}/otto.png" width="56" height="56" alt="Diplicity" style="display:block; width:56px; height:56px; border:0; outline:none; border-radius:50%;">
               <div style="margin-top: 22px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color:#7a6843;">&mdash; Confidential &mdash;</div>
               <h1 class="h1" style="margin: 14px 0 0; font-family: Georgia, 'Iowan Old Style', serif; font-weight: 400; font-size: 34px; line-height: 1.1; letter-spacing:-0.01em; color:#1c1a14;">
                 Forgot your password?
@@ -219,12 +225,12 @@ def password_reset_email(reset_url):
             <td align="center" style="padding: 22px 24px 8px; font-family: Georgia, serif; font-size: 12px; line-height: 1.6; color:#7a6843;">
               <a href="https://discord.gg/GyqEmaWS" style="color:#5b4a36; text-decoration:underline;">Discord</a>
               &nbsp;&middot;&nbsp;
-              <a href="https://diplicity.com" style="color:#5b4a36; text-decoration:underline;">diplicity.com</a>
+              <a href="{frontend}" style="color:#5b4a36; text-decoration:underline;">{domain}</a>
             </td>
           </tr>
           <tr>
             <td align="center" style="padding: 4px 24px 28px; font-family: Georgia, serif; font-size: 11px; line-height: 1.6; color:#9b8a64; letter-spacing: 0.12em; text-transform: uppercase;">
-              Diplicity &middot; Since 2014 &middot; You requested this password reset from diplicity.com
+              Diplicity &middot; Since 2014 &middot; You requested this password reset from {domain}
             </td>
           </tr>
         </table>

@@ -1,4 +1,6 @@
-const ALLOWED_HOSTS = ["diplicity.com", "www.diplicity.com"];
+import { frontendUrl } from "@/utils/platform";
+
+const ALLOWED_HOSTS = [frontendUrl.hostname, `www.${frontendUrl.hostname}`];
 
 export const parseDeepLinkUrl = (url: string): string | null => {
   try {

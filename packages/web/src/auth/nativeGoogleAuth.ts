@@ -1,14 +1,18 @@
-import { Capacitor } from "@capacitor/core";
 import { SocialLogin } from "@capgo/capacitor-social-login";
+import { appleLoginEnabled, googleLoginEnabled } from "@/utils/platform";
 
 export async function initializeNativeSocialLogin(): Promise<void> {
+  if (!googleLoginEnabled && !appleLoginEnabled) return;
+
   await SocialLogin.initialize({
-    google: {
-      iOSClientId: import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID,
-      webClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-      mode: "online",
-    },
-    ...(Capacitor.getPlatform() === "ios" ? { apple: {} } : {}),
+    google: googleLoginEnabled
+      ? {
+          iOSClientId: import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID,
+          webClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+          mode: "online",
+        }
+      : undefined,
+    apple: appleLoginEnabled ? {} : undefined,
   });
 }
 

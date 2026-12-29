@@ -1,5 +1,7 @@
 # Diplicity React
 
+**Self-hosting this fork?** Follow the [Coolify deployment guide](docs/coolify.md) for the production Compose stack and Postmark SMTP setup.
+
 Welcome to the Diplicity React project! This is a web version of the classic Diplomacy board game. This project is maintained voluntarily by members of the online Diplomacy board game community.
 
 ## Get involved

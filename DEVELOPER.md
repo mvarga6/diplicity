@@ -42,7 +42,7 @@ Plain `docker compose up` (no service list) also works and additionally runs a o
 There is no seeded account, and a couple of things that work in production do **not** work on a local machine, so read this before trying to log in:
 
 - **Your real diplicity.com account does not exist locally.** The local database is empty and separate from production.
-- **Signing up through the web form does not complete locally.** Registration creates an inactive account and emails a verification link pointing at `diplicity.com`. Local dev has no email delivery, so the account never activates.
+- **Signing up through the web form does not complete with the default local settings.** Registration requires email verification. Local development has no mail delivery configured. For a self-hosted deployment with SMTP, see the [Coolify guide](docs/coolify.md).
 
 The reliable way to get a working local account is the `create_test_user` management command. With the stack running, open a second terminal and run:
 

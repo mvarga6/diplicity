@@ -19,13 +19,11 @@ const firebaseConfig = {
   appId: "1:919095022177:web:6303772970effd99759020",
 };
 
-const app = initializeApp(firebaseConfig);
-
 let messagingInstance: ReturnType<typeof getMessaging> | null = null;
 
 const getMessagingInstance = () => {
   if (!messagingInstance) {
-    messagingInstance = getMessaging(app);
+    messagingInstance = getMessaging(initializeApp(firebaseConfig));
   }
   return messagingInstance;
 };

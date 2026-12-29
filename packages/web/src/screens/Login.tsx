@@ -12,7 +12,12 @@ import {
   useAuthEmailLoginCreate,
   useAuthLoginCreate,
 } from "../api/generated/endpoints";
-import { isIosPlatform, isNativePlatform } from "@/utils/platform";
+import {
+  appleLoginEnabled,
+  googleLoginEnabled,
+  isIosPlatform,
+  isNativePlatform,
+} from "@/utils/platform";
 import { isRateLimitedError, RATE_LIMITED_MESSAGE } from "@/utils/network";
 import { nativeAppleSignIn } from "@/auth/nativeAppleAuth";
 import { nativeGoogleSignIn } from "@/auth/nativeGoogleAuth";
@@ -104,6 +109,7 @@ const PlayStoreBadge: React.FC = () => (
 );
 
 const Login: React.FC = () => {
+  const native = isNativePlatform();
   const { login } = useAuth();
   const appleLoginMutation = useAuthAppleLoginCreate();
   const emailLoginMutation = useAuthEmailLoginCreate();
@@ -387,40 +393,46 @@ const Login: React.FC = () => {
               Forgot password?
             </Link>
 
-            <div className="flex items-center gap-4 w-full">
-              <Separator className="flex-1" />
-              <span className="text-sm text-muted-foreground">OR</span>
-              <Separator className="flex-1" />
-            </div>
+            {(googleLoginEnabled || appleLoginEnabled) && (
+              <>
+                <div className="flex items-center gap-4 w-full">
+                  <Separator className="flex-1" />
+                  <span className="text-sm text-muted-foreground">OR</span>
+                  <Separator className="flex-1" />
+                </div>
 
-            <div className="flex flex-col items-center gap-3">
-              {isNativePlatform() ? (
-                <>
-                  <SecondaryButton onClick={handleNativeLogin}>
-                    Sign in with Google
-                  </SecondaryButton>
-                  {isIosPlatform() && (
-                    <SecondaryButton onClick={handleAppleLogin}>
-                      Sign in with Apple
-                    </SecondaryButton>
+                <div className="flex flex-col items-center gap-3">
+                  {googleLoginEnabled &&
+                    (native ? (
+                      <SecondaryButton onClick={handleNativeLogin}>
+                        Sign in with Google
+                      </SecondaryButton>
+                    ) : (
+                      <GoogleLogin
+                        width="220"
+                        onSuccess={handleWebLoginSuccess}
+                        onError={handleWebLoginError}
+                      />
+                    ))}
+                  {appleLoginEnabled && (
+                    <>
+                      {!native && (
+                        <script
+                          async
+                          src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js"
+                        />
+                      )}
+                      <SecondaryButton
+                        className={native ? undefined : "w-[220px]"}
+                        onClick={native ? handleAppleLogin : handleWebAppleLogin}
+                      >
+                        Sign in with Apple
+                      </SecondaryButton>
+                    </>
                   )}
-                </>
-              ) : (
-                <>
-                  <GoogleLogin
-                    width="220"
-                    onSuccess={handleWebLoginSuccess}
-                    onError={handleWebLoginError}
-                  />
-                  <SecondaryButton
-                    className="w-[220px]"
-                    onClick={handleWebAppleLogin}
-                  >
-                    Sign in with Apple
-                  </SecondaryButton>
-                </>
-              )}
-            </div>
+                </div>
+              </>
+            )}
 
             <p className="text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}

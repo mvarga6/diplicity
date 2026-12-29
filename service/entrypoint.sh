@@ -21,7 +21,7 @@ if [ "$PROCESS_ROLE" = "worker" ]; then
     exec python manage.py procrastinate worker
 fi
 
-echo "Running database migrations and ensuring superuser exists..."
+echo "Running database migrations..."
 if python manage.py shell << 'EOF'
 import os
 
@@ -35,14 +35,18 @@ with connection.cursor() as cursor:
     cursor.execute("SELECT pg_advisory_lock(%s)", [MIGRATION_LOCK_ID])
 try:
     call_command("migrate")
+
+    username = os.getenv("DJANGO_SUPERUSER_USERNAME", "").strip()
+    email = os.getenv("DJANGO_SUPERUSER_EMAIL", "").strip()
+    password = os.getenv("DJANGO_SUPERUSER_PASSWORD", "").strip()
+    if username and email and password:
+        User = get_user_model()
+        if not User.objects.filter(username=username).exists():
+            User.objects.create_superuser(username, email, password)
+            print("Superuser created")
 finally:
     with connection.cursor() as cursor:
         cursor.execute("SELECT pg_advisory_unlock(%s)", [MIGRATION_LOCK_ID])
-
-User = get_user_model()
-if not User.objects.filter(username="superuser").exists():
-    User.objects.create_superuser("superuser", "superuser@example.com", os.environ.get("DJANGO_SUPERUSER_PASSWORD"))
-    print("Superuser created")
 EOF
 then
     echo "Migrations completed successfully."

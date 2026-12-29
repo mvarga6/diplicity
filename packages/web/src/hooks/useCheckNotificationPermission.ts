@@ -6,7 +6,7 @@ import {
 } from "@/api/generated/endpoints";
 import { useQueryClient } from "@tanstack/react-query";
 import { checkPermission } from "@/messaging-native";
-import { isNativePlatform } from "@/utils/platform";
+import { firebaseEnabled, isNativePlatform } from "@/utils/platform";
 import { requestNotificationPermission } from "@/utils/notificationToken";
 
 const DENIED_MESSAGE =
@@ -17,6 +17,7 @@ const useCheckNotificationPermission = () => {
   const queryClient = useQueryClient();
 
   return useCallback(async () => {
+    if (!firebaseEnabled) return;
     if (isNativePlatform()) {
       const permission = await checkPermission();
       if (permission === "denied") {

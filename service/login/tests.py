@@ -1093,8 +1093,9 @@ class TestRegisterView:
         mock_send_email.assert_not_called()
 
     def test_registration_sends_verification_email(
-        self, unauthenticated_client, mock_send_email
+        self, unauthenticated_client, mock_send_email, settings
     ):
+        settings.FRONTEND_URL = "https://play.example.com"
         url = reverse("register")
         unauthenticated_client.post(
             url,
@@ -1110,7 +1111,9 @@ class TestRegisterView:
         call_kwargs = mock_send_email.call_args[1]
         assert call_kwargs["to"] == "verify@example.com"
         assert call_kwargs["subject"] == "Verify your Diplicity account"
-        assert "verify-email" in call_kwargs["html"]
+        assert "https://play.example.com/verify-email?uid=" in call_kwargs["html"]
+        assert "https://play.example.com/otto.png" in call_kwargs["html"]
+        assert "diplicity.com" not in call_kwargs["html"]
 
     def test_registration_is_rate_limited_per_client(
         self, unauthenticated_client, mock_send_email, throttle_limit
@@ -1252,8 +1255,9 @@ class TestVerifyEmailView:
 @pytest.mark.django_db
 class TestPasswordResetView:
     def test_sends_reset_email_for_valid_user(
-        self, unauthenticated_client, mock_send_email
+        self, unauthenticated_client, mock_send_email, settings
     ):
+        settings.FRONTEND_URL = "https://play.example.com"
         User.objects.create_user(
             username="player@example.com",
             email="player@example.com",
@@ -1273,7 +1277,9 @@ class TestPasswordResetView:
         call_kwargs = mock_send_email.call_args[1]
         assert call_kwargs["to"] == "player@example.com"
         assert "reset" in call_kwargs["subject"].lower()
-        assert "reset-password?uid=" in call_kwargs["html"]
+        assert "https://play.example.com/reset-password?uid=" in call_kwargs["html"]
+        assert 'href="https://play.example.com"' in call_kwargs["html"]
+        assert "diplicity.com" not in call_kwargs["html"]
 
     def test_case_insensitive_email_sends_reset(
         self, unauthenticated_client, mock_send_email

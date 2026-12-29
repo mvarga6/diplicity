@@ -19,7 +19,11 @@ import {
   useDevicesList,
   useDevicesCreate,
 } from "../api/generated/endpoints";
-import { isNativePlatform, isIosPlatform } from "../utils/platform";
+import {
+  firebaseEnabled,
+  isNativePlatform,
+  isIosPlatform,
+} from "../utils/platform";
 
 type MessagingState = {
   enabled: boolean;
@@ -38,7 +42,7 @@ const useMessaging = (): MessagingState => {
   const [nativePermissionDenied, setNativePermissionDenied] = useState(false);
   const [webToken, setWebToken] = useState<string | undefined>(undefined);
   const devicesListQuery = useDevicesList({
-    query: { enabled: loggedIn },
+    query: { enabled: loggedIn && firebaseEnabled },
   });
   const createDeviceMutation = useDevicesCreate();
   const queryClient = useQueryClient();
@@ -54,7 +58,7 @@ const useMessaging = (): MessagingState => {
 
   // Check native permission state on mount for the denied indicator
   useEffect(() => {
-    if (!native) return;
+    if (!firebaseEnabled || !native) return;
     checkPermission().then(permission => {
       if (permission === "denied") setNativePermissionDenied(true);
     });
@@ -63,7 +67,7 @@ const useMessaging = (): MessagingState => {
   // On web, fetch existing token on mount if permission is already granted
   // so enabled and disableMessaging are scoped to this browser session's token
   useEffect(() => {
-    if (native) return;
+    if (!firebaseEnabled || native) return;
     if (!("Notification" in window) || Notification.permission !== "granted")
       return;
     registerServiceWorker().then(() => {
@@ -75,7 +79,7 @@ const useMessaging = (): MessagingState => {
 
   // Token refresh listener (native only) — re-register if notifications are active
   useEffect(() => {
-    if (!native) return;
+    if (!firebaseEnabled || !native) return;
     const listener = addTokenRefreshListener(async newToken => {
       const activeDevice = devicesRef.current.find(
         d => d.active && d.type === getNativeDeviceType()
@@ -99,6 +103,7 @@ const useMessaging = (): MessagingState => {
 
   // Foreground message handler
   useEffect(() => {
+    if (!firebaseEnabled) return;
     const invalidateForPush = (gameId: string | undefined) => {
       if (!gameId) {
         queryClient.invalidateQueries();
@@ -131,6 +136,7 @@ const useMessaging = (): MessagingState => {
   }, [native, queryClient]);
 
   const enableMessaging = async (): Promise<void> => {
+    if (!firebaseEnabled) return;
     try {
       setError(null);
 
@@ -175,6 +181,7 @@ const useMessaging = (): MessagingState => {
   };
 
   const disableMessaging = async (): Promise<void> => {
+    if (!firebaseEnabled) return;
     try {
       setError(null);
       const activeDevice = native
