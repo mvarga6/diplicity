@@ -12,7 +12,10 @@ ARG VITE_APPLE_REDIRECT_URI
 RUN test -n "$API_HOST" && test -n "$VITE_FRONTEND_URL" && \
     VITE_DIPLICITY_API_BASE_URL="https://$API_HOST" npm run build
 
-FROM nginxinc/nginx-unprivileged:stable-alpine
+FROM nginx/nginx-unprivileged:1.30.9-alpine-slim
+USER root
+RUN apk upgrade --no-cache
+USER 101
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/ /usr/share/nginx/html/
 EXPOSE 8080

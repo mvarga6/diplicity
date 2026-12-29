@@ -21,7 +21,12 @@ x-django-env: &django-env
 
 services:
   db:
-    image: postgres:17
+    # Start as postgres so the entrypoint doesn't need the Go-based gosu helper.
+    build:
+      dockerfile_inline: |
+        FROM postgres:17-trixie
+        RUN rm /usr/local/bin/gosu
+        USER postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: diplicity
